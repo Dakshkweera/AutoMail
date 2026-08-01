@@ -1,0 +1,4 @@
+{
+  "attach_resume": false,
+  "note": "Founders get a resume link rather than an attachment — attachments raise spam score and a cold first email is a bad place to spend that. {hook} is required by design: an unpersonalised founder email should not go out. Remove {hook} from body.txt if you want it optional."
+}

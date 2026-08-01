@@ -1,0 +1,19 @@
+# Credentials — never commit
+.env
+
+# Runtime state and output
+state/
+logs/
+
+# Real outreach data and resume files
+startups.xlsx
+assets/*.pdf
+~$*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/

@@ -1,0 +1,20 @@
+Hi {name},
+
+I'm applying for the {role} position at {company}. I've attached my
+resume.
+
+I'm a final-year CS student at BIT Mesra focused on AI/ML and backend
+engineering. Most relevant work:
+
+- DataTalk — a multi-agent LLM system for question answering over
+  structured data (Python, LangChain, vector search)
+- CodeLearner — a RAG pipeline over large codebases that generates
+  guided learning paths
+
+I'm available for a remote internship and can start immediately. If it
+would help to see how I work before a formal round, I'm glad to take on
+a short take-home task.
+
+Thank you for your time.
+
+{sender_name}

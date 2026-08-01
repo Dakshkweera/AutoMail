@@ -1,0 +1,22 @@
+Hi {name},
+
+I'm reaching out to {company} in case you place or hire engineering
+interns.
+
+I'm a final-year CS student at BIT Mesra working in AI/ML and backend
+development. What I can contribute:
+
+- LLM application work — RAG pipelines, multi-agent systems, prompt
+  and evaluation tooling (Python, LangChain, vector databases)
+- Backend — Python APIs, data pipelines, SQL
+
+Two recent projects: DataTalk, a multi-agent system for querying
+structured data, and CodeLearner, a RAG pipeline that turns large
+codebases into guided learning paths.
+
+I'm available remotely and can start immediately. My resume is
+attached — happy to share more detail on any of it.
+
+Thanks for your time.
+
+{sender_name}

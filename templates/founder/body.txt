@@ -1,0 +1,21 @@
+Hi {name},
+
+{hook}
+
+I'm a final-year CS student at BIT Mesra working on LLM and multi-agent
+systems. Two things I've built that overlap with what {company} is doing:
+
+- DataTalk — a multi-agent LLM system that answers questions over
+  structured data, with query planning and self-correction
+- CodeLearner — a RAG pipeline over large codebases that generates
+  guided learning paths
+
+I'm looking for a remote internship and would like to contribute to
+{company}. Happy to start with a small scoped task so you can judge the
+work rather than the pitch.
+
+Resume: {resume_link}
+
+Either way — good luck with what you're building.
+
+{sender_name}
