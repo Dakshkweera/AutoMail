@@ -93,9 +93,11 @@ def build_worklist(
         email = row.get(EMAIL_COLUMN).strip()
         key = email.lower()
 
-        # The ledger is authoritative: a send recorded there but not yet written
-        # back to the sheet (locked workbook, crash) must not go out twice.
-        if row.row_idx in already_sent_rows or (key and key in already_sent_emails):
+        # This exact row's send is in the ledger but the sheet never got the
+        # update (locked workbook, crash). This is the only case that should
+        # be reconciled as "sent" — it really was sent, we just need to
+        # re-sync the sheet to match.
+        if row.row_idx in already_sent_rows:
             if row.is_pending:
                 log.info(f"      row {row.row_idx:>3}  {email:<34} already in ledger, reconciling")
                 sheet.write_state(row.row_idx, "sent", now_iso(), "")
@@ -117,6 +119,13 @@ def build_worklist(
             validate_email(email, check_mx=check_mx)
         except RowError as exc:
             skips.append((row.row_idx, email, str(exc)))
+            continue
+
+        # A different row previously sent to this same address. This row
+        # itself was never sent, so it is skipped, not marked sent — marking
+        # it "sent" would be false: no email went out for THIS row.
+        if key and key in already_sent_emails:
+            skips.append((row.row_idx, email, "already contacted this address (different row)"))
             continue
 
         if key in seen_emails:

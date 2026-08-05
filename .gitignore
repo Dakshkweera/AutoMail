@@ -9,6 +9,7 @@ logs/
 startups.xlsx
 assets/*.pdf
 ~$*.xlsx
+test_send.xlsx
 
 # Python
 __pycache__/

@@ -175,7 +175,8 @@ def test_config_guards() -> None:
     print("\nconfig guards")
     import os
 
-    saved = {k: os.environ.get(k) for k in ("DAILY_LIMIT", "SEND_DELAY_MIN", "SEND_DELAY_MAX")}
+    guard_keys = ("DAILY_LIMIT", "SEND_DELAY_MIN", "SEND_DELAY_MAX", "SENDER_EMAIL", "SENDER_APP_PASSWORD")
+    saved = {k: os.environ.get(k) for k in guard_keys}
     try:
         os.environ["DAILY_LIMIT"] = "500"
         check("daily limit ceiling enforced", raises(ConfigError, load_config, require_secrets=False))
@@ -193,6 +194,11 @@ def test_config_guards() -> None:
         os.environ["SEND_DELAY_MAX"] = "90"
         cfg = load_config(require_secrets=False)
         check("valid config loads", cfg.daily_limit == 50 and cfg.send_delay_max == 90)
+
+        # A real .env may legitimately hold real secrets by now — blank them
+        # here so this checks the guard itself, not whatever .env contains.
+        os.environ["SENDER_EMAIL"] = ""
+        os.environ["SENDER_APP_PASSWORD"] = ""
         check("live run demands secrets", raises(ConfigError, load_config, require_secrets=True))
     finally:
         for key, value in saved.items():

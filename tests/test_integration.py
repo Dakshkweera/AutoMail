@@ -223,6 +223,50 @@ def main() -> int:
             }
             check("ledger prevented the double-send", not repeats, str(repeats))
 
+        # -- same address, two different rows, two separate runs ------------
+        # Regression test for a real bug: --only filtering meant a second
+        # row sharing an already-emailed address was reached in a LATER run
+        # (not the same run, where a same-run duplicate check already
+        # existed). The ledger's cross-run email match was wrongly treated
+        # as "this row was sent, just resync the sheet" and got marked
+        # send_status=sent despite no email ever going out for that row.
+        print("\nsame address across two rows in two separate runs (regression)")
+        with tempfile.TemporaryDirectory() as tmp_name:
+            tmp = Path(tmp_name)
+            sheet = tmp / "shared_address.xlsx"
+            setup_env(tmp, sheet)
+
+            from openpyxl import Workbook
+
+            workbook = Workbook()
+            worksheet = workbook.active
+            worksheet.append(["Company", "Role", "Founder / Contact", "Email", "Template", "Hook"])
+            worksheet.append(["Alpha Co", "", "Priya Shah", "priya@shared.example", "founder", "hook one"])
+            worksheet.append(["Beta Co", "Intern", "Priya Shah", "priya@shared.example", "hr", ""])
+            workbook.save(sheet)
+
+            FakeSMTP.reset()
+            code = main_module.run(["--sheet", str(sheet), "--yes", "--only", "founder"])
+            check("run 1 (founder only) succeeded", code == 0, f"exit {code}")
+            check("row 2 actually sent", len(FakeSMTP.sent) == 1, str(len(FakeSMTP.sent)))
+
+            state_after_run1 = read_state(sheet)
+            check("row 3 (hr) untouched by run 1 — only filter, no send, no mark",
+                  3 not in state_after_run1, str(state_after_run1))
+
+            FakeSMTP.reset()
+            code = main_module.run(["--sheet", str(sheet), "--yes", "--only", "hr"])
+            check("run 2 (hr only) succeeded", code == 0, f"exit {code}")
+            check("row 3 was NOT actually sent — same address already contacted",
+                  len(FakeSMTP.sent) == 0, str(len(FakeSMTP.sent)))
+
+            state_after_run2 = read_state(sheet)
+            row3_status, row3_reason = state_after_run2.get(3, ("", ""))
+            check("row 3 marked skipped, not falsely sent",
+                  row3_status == "skipped", f"got status={row3_status!r}")
+            check("row 3 has an honest reason recorded",
+                  "already contacted" in row3_reason.lower(), repr(row3_reason))
+
         # -- per-row failures and reconnect ----------------------------------
         print("\nrejected recipient and dropped connection")
         with tempfile.TemporaryDirectory() as tmp_name:
